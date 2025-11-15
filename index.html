@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Bài Tập CRUD DOM: Quản Lý Sản Phẩm</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+  </head>
+  <body class="bg-gray-100 min-h-screen flex justify-center p-8">
+    <div class="bg-white p-8 rounded-2xl shadow-md w-full max-w-3xl">
+      <h1 class="text-2xl font-bold text-center text-sky-700 mb-6">
+        Bài Tập CRUD DOM: Quản Lý Sản Phẩm
+      </h1>
+
+      <div class="bg-gray-50 p-6 rounded-lg shadow mb-6">
+        <h2 class="text-lg font-semibold text-gray-600 mb-4">
+          Thêm Sản phẩm Mới
+        </h2>
+        <input
+          type="text"
+          id="product-name-input"
+          placeholder="Tên Sản phẩm"
+          class="border border-gray-300 p-2 rounded w-full mb-3"
+        />
+        <input
+          type="text"
+          id="product-price-input"
+          placeholder="Giá (VNĐ)"
+          class="border border-gray-300 p-2 rounded w-full mb-3"
+        />
+
+        <input type="hidden" id="product-id-to-edit" value="" />
+
+        <div class="flex gap-3">
+          <button
+            id="add-product-btn"
+            class="bg-sky-500 hover:bg-sky-600 text-white font-semibold px-4 py-2 rounded"
+          >
+            Thêm Sản phẩm
+          </button>
+          <button
+            id="update-product-btn"
+            style="display: none"
+            class="bg-green-500 hover:bg-green-600 text-white font-semibold px-4 py-2 rounded"
+          >
+            Lưu Thay đổi
+          </button>
+        </div>
+      </div>
+
+      <div class="bg-gray-50 p-6 rounded-lg shadow">
+        <h2 class="text-lg font-semibold text-gray-600 mb-4">
+          Danh sách Sản phẩm
+        </h2>
+        <table class="w-full border-collapse">
+          <thead>
+            <tr class="bg-sky-200 text-left">
+              <th class="p-2">ID</th>
+              <th class="p-2">Tên Sản phẩm</th>
+              <th class="p-2">Giá</th>
+              <th class="p-2">Thao tác</th>
+            </tr>
+          </thead>
+          <tbody id="product-table-body"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <script>
+      const addBtn = document.getElementById("add-product-btn");
+      const updateBtn = document.getElementById("update-product-btn");
+      const nameInput = document.getElementById("product-name-input");
+      const priceInput = document.getElementById("product-price-input");
+      const idInput = document.getElementById("product-id-to-edit");
+      const tableBody = document.getElementById("product-table-body");
+
+      let products = [
+        { id: 1, name: "Bàn phím cơ", price: "1.200.000" },
+        { id: 2, name: "Máy tính bàn", price: "15.000.000" },
+        { id: 3, name: "Laptop cơ bản", price: "22.000.000" },
+      ];
+
+      function renderProducts() {
+        tableBody.innerHTML = "";
+        products.forEach((p) => {
+          const row = document.createElement("tr");
+          row.className = "border-b";
+          row.innerHTML = `
+            <td class="p-2">${p.id}</td>
+            <td class="p-2 product-name">${p.name}</td>
+            <td class="p-2 product-price">${p.price}</td>
+            <td class="p-2">
+              <button class="edit-btn bg-yellow-400 hover:bg-yellow-500 text-white px-3 py-1 rounded">Sửa</button>
+              <button class="delete-btn bg-red-500 hover:bg-red-600 text-white px-3 py-1 rounded">Xóa</button>
+            </td>
+          `;
+          tableBody.appendChild(row);
+        });
+      }
+
+      addBtn.addEventListener("click", () => {
+        const name = nameInput.value.trim();
+        const price = priceInput.value.trim();
+        if (!name || !price) {
+          alert("Vui lòng nhập đầy đủ thông tin!");
+          return;
+        }
+
+        const newProduct = {
+          id: products.length ? products[products.length - 1].id + 1 : 1,
+          name,
+          price,
+        };
+        products.push(newProduct);
+        renderProducts();
+
+        nameInput.value = "";
+        priceInput.value = "";
+      });
+
+      tableBody.addEventListener("click", (e) => {
+        const btn = e.target;
+        const row = btn.closest("tr");
+        const id = parseInt(row.children[0].textContent);
+
+        if (btn.classList.contains("delete-btn")) {
+          products = products.filter((p) => p.id !== id);
+          renderProducts();
+        }
+
+        if (btn.classList.contains("edit-btn")) {
+          const product = products.find((p) => p.id === id);
+          idInput.value = id;
+          nameInput.value = product.name;
+          priceInput.value = product.price;
+          addBtn.style.display = "none";
+          updateBtn.style.display = "inline-block";
+        }
+      });
+
+      updateBtn.addEventListener("click", () => {
+        const id = parseInt(idInput.value);
+        const name = nameInput.value.trim();
+        const price = priceInput.value.trim();
+        if (!name || !price) {
+          alert("Không được để trống!");
+          return;
+        }
+
+        const product = products.find((p) => p.id === id);
+        if (product) {
+          product.name = name;
+          product.price = price;
+          renderProducts();
+          nameInput.value = "";
+          priceInput.value = "";
+          idInput.value = "";
+          addBtn.style.display = "inline-block";
+          updateBtn.style.display = "none";
+        }
+      });
+
+      renderProducts();
+    </script>
+  </body>
+</html>
